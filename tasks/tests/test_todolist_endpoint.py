@@ -90,8 +90,7 @@ def client():
 
 
 @pytest.fixture
-@pytest.mark.django_db
-def auth_client(client, login_data, user):
+def auth_client(client, login_data, user, db):
     response = client.post("/users/login", login_data)
     access_token = response.data["tokens"]["access"]
     headers = {"HTTP_AUTHORIZATION": "Bearer " + access_token}

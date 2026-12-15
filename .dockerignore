@@ -198,3 +198,12 @@ pip-selfcheck.json
 # Support for Project snippet scope
 
 # End of https://www.toptal.com/developers/gitignore/api/django,venv,visualstudiocode
+
+.git
+.env.*
+.venv*
+*.sqlite3
+*.sqlite3-*
+*.pem
+*.key
+staticfiles/

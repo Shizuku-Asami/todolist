@@ -7,19 +7,19 @@ license = "MIT"
 repository = "https://github.com/Shizuku-Asami/todolist"
 
 [tool.poetry.dependencies]
-python = "^3.9"
-Django = "^4.0.3"
-django-restframework = "^0.0.1"
-django-cors-headers = "^3.11.0"
-django-environ = "^0.8.1"
-pytest = "^7.1.1"
-pytest-django = "^4.5.2"
-djangorestframework-simplejwt = "^5.1.0"
-psycopg2-binary = "^2.9.3"
-uvicorn = "^0.17.6"
-drf-yasg = "^1.20.0"
+python = ">=3.12,<3.14"
+Django = "~5.2.0"
+djangorestframework = ">=3.18.2,<4"
+django-cors-headers = "^4.7"
+django-environ = "^0.12"
+djangorestframework-simplejwt = "^5.5.1"
+psycopg2-binary = "^2.9.10"
+uvicorn = ">=0.35,<1"
+drf-yasg = "^1.21.10"
 
-[tool.poetry.dev-dependencies]
+[tool.poetry.group.dev.dependencies]
+pytest = ">=9.0.3,<10"
+pytest-django = "^4.11"
 
 [build-system]
 requires = ["poetry-core>=1.0.0"]
