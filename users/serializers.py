@@ -1,4 +1,5 @@
 from django.contrib import auth
+from django.db import IntegrityError, transaction
 from rest_framework import serializers
 from rest_framework.exceptions import AuthenticationFailed
 
@@ -23,8 +24,20 @@ class RegistrationSerializer(serializers.Serializer):
     class Meta:
         model = User
 
+    def validate_email(self, value):
+        return User.objects.normalize_email(value)
+
     def create(self, data):
-        return User.objects.create_user(**data)
+        try:
+            with transaction.atomic():
+                return User.objects.create_user(**data)
+        except IntegrityError:
+            # Use the database constraint rather than a race-prone preflight query.
+            if User.objects.filter(email=data["email"]).exists():
+                raise serializers.ValidationError({
+                    "email": "A user with this email already exists."
+                })
+            raise
 
 
 class LoginSerializer(serializers.Serializer):

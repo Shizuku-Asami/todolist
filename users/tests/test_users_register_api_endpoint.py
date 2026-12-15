@@ -78,3 +78,29 @@ def test_empty_email_returns_http_400_bad_request_with_code_blank(client, data):
     assert set(response.data.keys()) == set(["password"])
     assert response.data["password"][0].code == "blank"
     assert response.data["password"][0][:] == "This field may not be blank."
+
+
+@pytest.mark.django_db
+def test_duplicate_email_returns_http_400_without_creating_user(client, data):
+    from users.models import User
+
+    assert client.post("/users/register", data).status_code == 201
+    response = client.post("/users/register", data)
+    assert response.status_code == 400
+    assert "email" in response.data
+    assert User.objects.filter(email=data["email"]).count() == 1
+
+
+@pytest.mark.django_db
+def test_registration_race_returns_validation_error(data):
+    from rest_framework.exceptions import ValidationError
+    from users.models import User
+    from users.serializers import RegistrationSerializer
+
+    serializer = RegistrationSerializer(data=data)
+    assert serializer.is_valid()
+    User.objects.create_user(**data)
+    with pytest.raises(ValidationError) as exc:
+        serializer.save()
+    assert "email" in exc.value.detail
+    assert User.objects.filter(email=data["email"]).count() == 1
