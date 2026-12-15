@@ -9,6 +9,7 @@ class TodoItemSerializer(serializers.ModelSerializer):
     class Meta:
         model = TodoItem
         fields = [
+            "id",
             "todolist",
             "name",
             "description",
