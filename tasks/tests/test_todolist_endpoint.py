@@ -104,7 +104,7 @@ def test_create_todolist_with_minimal_data_returns_http_201_created(
     auth_client, data, user
 ):
     data["user"] = user.id
-    response = auth_client.post("/todolists/", data)
+    response = auth_client.post("/todolists/", data, content_type="application/json")
     assert response.status_code == status.HTTP_201_CREATED
 
 
@@ -113,7 +113,7 @@ def test_create_todolist_with_at_least_one_todoitem_returns_http_201_created(
     auth_client, data_extra, user
 ):
     data_extra["user"] = user.id
-    response = auth_client.post("/todolists/", data_extra)
+    response = auth_client.post("/todolists/", data_extra, content_type="application/json")
     assert response.status_code == status.HTTP_201_CREATED
 
 
@@ -122,7 +122,7 @@ def test_create_todolist_with_many_todoitems_returns_http_201_created(
     auth_client, data_extra1, user
 ):
     data_extra1["user"] = user.id
-    response = auth_client.post("/todolists/", data_extra1)
+    response = auth_client.post("/todolists/", data_extra1, content_type="application/json")
     assert response.status_code == status.HTTP_201_CREATED
 
 
@@ -131,7 +131,7 @@ def test_create_todolist_without_todoitems_returns_valid_response(
     auth_client, data, user
 ):
     data["user"] = user.id
-    response = auth_client.post("/todolists/", data)
+    response = auth_client.post("/todolists/", data, content_type="application/json")
     LOGGER.info("Response data: %s", response.data)
     for key in data.keys():
         assert key in response.data.keys()
@@ -143,13 +143,14 @@ def test_create_todolist_with_one_todoitem_returns_valid_response(
     auth_client, data_extra, user
 ):
     data_extra["user"] = user.id
-    response = auth_client.post("/todolists/", data_extra)
+    response = auth_client.post("/todolists/", data_extra, content_type="application/json")
     LOGGER.info("Response data: %s", response.data)
     for key in data_extra.keys():
         if key == "todoitem_todolist":
-            for i in data_extra[key]:
-                assert i in response.data[key].keys()
-                assert data_extra[key][i] == response.data[key][i]
+            assert len(response.data[key]) == len(data_extra[key])
+            for expected, actual in zip(data_extra[key], response.data[key]):
+                for field, value in expected.items():
+                    assert actual[field] == value
         else:
             assert key in response.data.keys()
             assert data_extra[key] == response.data[key]
@@ -160,13 +161,14 @@ def test_create_todolist_with_todoitems_returns_valid_response(
     auth_client, data_extra1, user
 ):
     data_extra1["user"] = user.id
-    response = auth_client.post("/todolists/", data_extra1)
+    response = auth_client.post("/todolists/", data_extra1, content_type="application/json")
     LOGGER.info("Response data: %s", response.data)
     for key in data_extra1.keys():
         if key == "todoitem_todolist":
-            for i in data_extra1[key]:
-                assert i in response.data[key].keys()
-                assert data_extra1[key][i] == response.data[key][i]
+            assert len(response.data[key]) == len(data_extra1[key])
+            for expected, actual in zip(data_extra1[key], response.data[key]):
+                for field, value in expected.items():
+                    assert actual[field] == value
         else:
             assert key in response.data.keys()
             assert data_extra1[key] == response.data[key]

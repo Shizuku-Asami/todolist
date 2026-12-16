@@ -1,6 +1,5 @@
+from django.db import transaction
 from rest_framework import serializers
-
-from tasks.models import todolist
 
 from .models import TodoList, TodoItem
 
@@ -8,6 +7,7 @@ from .models import TodoList, TodoItem
 class TodoItemSerializer(serializers.ModelSerializer):
     class Meta:
         model = TodoItem
+        read_only_fields = ["todolist"]
         fields = [
             "todolist",
             "name",
@@ -25,32 +25,23 @@ class TodoListSerializer(serializers.ModelSerializer):
     class Meta:
         model = TodoList
         fields = "__all__"
+        read_only_fields = ["user"]
 
+    @transaction.atomic
     def create(self, validated_data):
-        data = validated_data.copy()
-        if "todoitem_todolist" in data.keys():
-            todoitem_todolist_data = data.pop("todoitem_todolist")
-        todolist = TodoList.objects.create(**data)
-        data["id"] = todolist.id
-        data["user"] = validated_data["user"]
-        if "todoitem_todolist" in data.keys():
-            for todoitem_data in todoitem_todolist_data:
-                todoitem_data["todolist"] = todolist
-                TodoItem.objects.create(**todoitem_data)
-            todoitems = TodoItem.objects.filter(todolist=data["id"])
-            todolist.todoitem_todolist.set(todoitems)
+        items = validated_data.pop("todoitem_todolist", [])
+        todolist = TodoList.objects.create(**validated_data)
+        for item in items:
+            TodoItem.objects.create(todolist=todolist, **item)
         return todolist
 
-    def update(self, validated_data):
-        # TODO: FIX UPDATE METHOD
-        todoitem_todolist_data = validated_data.pop("todoitem_todolist")
-        todolist = TodoList.objects.get(id=validated_data["id"])
-        for key, value in validated_data:
-            setattr(todolist, key, value)
-        todoitems = TodoItem.objects.filter(todolist=validated_data["id"])
-        for todoitem, todoitem_data in zip(todoitems, todoitem_todolist_data):
-            for key, value in todoitem_data:
-                setattr(todoitem, key, value)
-                todoitem.save()
-        todolist.save()
-        return todolist
+    def validate(self, attrs):
+        if hasattr(self.initial_data, "getlist") and "todoitem_todolist" in self.initial_data:
+            raise serializers.ValidationError({
+                "todoitem_todolist": "Send nested items as application/json."
+            })
+        if self.instance is not None and "todoitem_todolist" in attrs:
+            raise serializers.ValidationError({
+                "todoitem_todolist": "Nested item updates are not supported."
+            })
+        return attrs
